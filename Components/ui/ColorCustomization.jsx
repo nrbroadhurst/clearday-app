@@ -1,5 +1,5 @@
-import { Slider } from './slider';
-import { useColorCustomization } from '../../contexts/ColorCustomizationContext';
+import { Slider } from '@/components/ui/slider';
+import { useColorCustomization } from '@/contexts/ColorCustomizationContext';
 
 export function ColorCustomization() {
   const {

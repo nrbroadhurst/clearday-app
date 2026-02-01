@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { appClient } from '../api/appClient.js';
+import { appClient } from '@/api/appClient.js';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from "@/components/ui/button";
 import { RefreshCw, ArrowLeft, Trash2, ChevronUp, ChevronDown, Plus } from "lucide-react";
@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { ColorCustomization } from "@/components/ui/ColorCustomization";
-import { useColorCustomization } from "../contexts/ColorCustomizationContext";
+import { useColorCustomization } from "@/contexts/ColorCustomizationContext";
 
 export default function Schedule() {
   const navigate = useNavigate();
