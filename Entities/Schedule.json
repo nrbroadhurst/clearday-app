@@ -1,0 +1,83 @@
+{
+  "name": "Schedule",
+  "type": "object",
+  "properties": {
+    "task_id": {
+      "type": "string",
+      "description": "Associated task ID"
+    },
+    "blocks": {
+      "type": "array",
+      "description": "Time blocks for the schedule",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "duration_minutes": {
+            "type": "number"
+          },
+          "intensity": {
+            "type": "string",
+            "enum": [
+              "light",
+              "medium",
+              "deep"
+            ]
+          },
+          "supportive_note": {
+            "type": "string"
+          },
+          "is_break": {
+            "type": "boolean"
+          },
+          "is_checklist": {
+            "type": "boolean",
+            "default": false
+          },
+          "is_completed": {
+            "type": "boolean",
+            "default": false
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "in_progress",
+              "completed",
+              "skipped"
+            ]
+          },
+          "zone": {
+            "type": "string",
+            "enum": [
+              "morning",
+              "midday",
+              "afternoon",
+              "evening",
+              "night"
+            ],
+            "default": "morning"
+          }
+        }
+      }
+    },
+    "date": {
+      "type": "string",
+      "format": "date"
+    },
+    "adjusted_count": {
+      "type": "number",
+      "default": 0,
+      "description": "How many times user asked for adjustment"
+    }
+  },
+  "required": [
+    "task_id",
+    "blocks"
+  ]
+}

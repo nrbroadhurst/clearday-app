@@ -1,0 +1,29 @@
+{
+  "name": "Reflection",
+  "type": "object",
+  "properties": {
+    "schedule_id": {
+      "type": "string"
+    },
+    "block_id": {
+      "type": "string"
+    },
+    "feeling": {
+      "type": "string",
+      "enum": [
+        "too_much",
+        "just_right",
+        "too_little"
+      ]
+    },
+    "note": {
+      "type": "string",
+      "description": "Optional free-text reflection"
+    }
+  },
+  "required": [
+    "schedule_id",
+    "block_id",
+    "feeling"
+  ]
+}

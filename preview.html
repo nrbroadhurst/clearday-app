@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClearDay - Preview</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --cream: #FAF9F6;
+            --sage: #8B9B8B;
+            --sage-dark: #6B7B6B;
+            --stone-200: #E7E5E4;
+            --stone-300: #D6D3D1;
+            --stone-400: #A8A29E;
+            --stone-500: #78716C;
+            --stone-700: #44403C;
+            --stone-800: #292524;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--cream);
+            color: var(--stone-800);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        .page {
+            display: none;
+            min-height: 100vh;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        /* Task Intake Page */
+        .task-intake {
+            display: flex;
+            flex-direction: column;
+            padding: 3rem 1.5rem 2rem;
+            max-width: 42rem;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 300;
+            color: var(--stone-800);
+            margin-bottom: 0.5rem;
+        }
+        
+        .header p {
+            color: var(--stone-500);
+        }
+        
+        .textarea {
+            flex: 1;
+            min-height: 200px;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            border: 2px solid var(--stone-200);
+            background: white;
+            font-size: 1.125rem;
+            color: var(--stone-700);
+            resize: none;
+            margin-bottom: 2rem;
+        }
+        
+        .textarea:focus {
+            outline: none;
+            border-color: var(--sage);
+        }
+        
+        .btn-primary {
+            width: 100%;
+            padding: 1.75rem;
+            background: var(--sage);
+            color: white;
+            border: none;
+            border-radius: 1rem;
+            font-size: 1.25rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+        
+        .btn-primary:hover {
+            background: var(--sage-dark);
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+        }
+        
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+        
+        .hint {
+            text-align: center;
+            font-size: 0.875rem;
+            color: var(--stone-400);
+            margin-top: 0.75rem;
+        }
+        
+        /* Schedule Page */
+        .schedule-header {
+            position: sticky;
+            top: 0;
+            background: rgba(250, 249, 246, 0.95);
+            backdrop-filter: blur(8px);
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--stone-200);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .back-btn {
+            padding: 0.5rem;
+            border-radius: 0.75rem;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        
+        .schedule-header h1 {
+            font-size: 1.25rem;
+            font-weight: 500;
+            color: var(--stone-800);
+        }
+        
+        .schedule-content {
+            padding: 2rem 1.5rem;
+            max-width: 42rem;
+            margin: 0 auto;
+        }
+        
+        .plan-summary {
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 1rem;
+            border: 1px solid var(--stone-200);
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .plan-summary p {
+            font-size: 0.75rem;
+            color: var(--stone-500);
+            margin-bottom: 0.25rem;
+        }
+        
+        .plan-summary h2 {
+            font-size: 1.25rem;
+            font-weight: 500;
+            color: var(--stone-800);
+        }
+        
+        .day-zone {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 0.25rem;
+        }
+        
+        .zone-sidebar {
+            width: 6rem;
+            flex-shrink: 0;
+            padding-top: 0.25rem;
+        }
+        
+        .zone-sidebar h3 {
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--stone-400);
+        }
+        
+        .zone-sidebar p {
+            font-size: 0.625rem;
+            color: var(--stone-300);
+        }
+        
+        .zone-content {
+            flex: 1;
+            min-height: 120px;
+            border-radius: 0.75rem;
+            border-left: 4px solid var(--stone-200);
+            padding: 0.75rem;
+            background: rgba(250, 250, 249, 0.5);
+        }
+        
+        .block {
+            background: rgba(139, 155, 139, 0.1);
+            border: 2px solid rgba(139, 155, 139, 0.4);
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .block h4 {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--stone-800);
+            margin-bottom: 0.5rem;
+        }
+        
+        .block-meta {
+            display: flex;
+            gap: 0.5rem;
+            font-size: 0.75rem;
+            color: var(--stone-500);
+        }
+        
+        .adjust-btn {
+            text-align: center;
+            margin-top: 2.5rem;
+        }
+        
+        .btn-ghost {
+            padding: 0.75rem 1.5rem;
+            background: transparent;
+            border: none;
+            color: var(--stone-500);
+            cursor: pointer;
+            border-radius: 0.75rem;
+        }
+        
+        .btn-ghost:hover {
+            color: var(--sage-dark);
+            background: rgba(139, 155, 139, 0.1);
+        }
+        
+        /* Focus Timer Page */
+        .focus-timer {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+        
+        .focus-timer h2 {
+            font-size: 1.5rem;
+            font-weight: 500;
+            color: var(--stone-700);
+            text-align: center;
+            margin-bottom: 2rem;
+            max-width: 28rem;
+        }
+        
+        .timer-circle {
+            position: relative;
+            width: 16rem;
+            height: 16rem;
+            margin-bottom: 2.5rem;
+        }
+        
+        .timer-circle svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+        
+        .timer-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 4rem;
+            font-weight: 300;
+            color: var(--stone-800);
+        }
+        
+        .encouragement {
+            text-align: center;
+            color: var(--stone-500);
+            font-style: italic;
+            font-size: 1.125rem;
+            max-width: 24rem;
+            margin-bottom: 3rem;
+            min-height: 3.5rem;
+        }
+        
+        .timer-controls {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .btn-outline {
+            padding: 1.5rem 2rem;
+            border: 2px solid var(--stone-200);
+            background: white;
+            border-radius: 0.75rem;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        
+        .btn-outline:hover {
+            border-color: var(--sage);
+        }
+        
+        /* Reflection Page */
+        .reflection {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 2rem 1.5rem;
+        }
+        
+        .reflection-form {
+            max-width: 32rem;
+            margin: 0 auto;
+        }
+        
+        .reflection-form h2 {
+            font-size: 2rem;
+            font-weight: 300;
+            text-align: center;
+            margin-bottom: 0.75rem;
+        }
+        
+        .reflection-form > p {
+            text-align: center;
+            color: var(--stone-500);
+            margin-bottom: 2.5rem;
+        }
+        
+        .feeling-options {
+            display: grid;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .feeling-btn {
+            width: 100%;
+            padding: 1.25rem;
+            border-radius: 1rem;
+            border: 2px solid var(--stone-200);
+            background: white;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .feeling-btn:hover {
+            border-color: var(--stone-300);
+        }
+        
+        .feeling-btn.selected {
+            border-color: var(--sage);
+            background: rgba(139, 155, 139, 0.05);
+        }
+        
+        .feeling-icon {
+            width: 3rem;
+            height: 3rem;
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--stone-100);
+            color: var(--stone-500);
+        }
+        
+        .feeling-btn.selected .feeling-icon {
+            background: var(--sage);
+            color: white;
+        }
+        
+        .feeling-label {
+            font-weight: 500;
+            font-size: 1.125rem;
+            color: var(--stone-700);
+        }
+        
+        .feeling-btn.selected .feeling-label {
+            color: var(--sage-dark);
+        }
+        
+        .feeling-desc {
+            font-size: 0.875rem;
+            color: var(--stone-500);
+        }
+        
+        .nav-buttons {
+            position: fixed;
+            bottom: 1rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 0.5rem;
+            background: white;
+            padding: 0.5rem;
+            border-radius: 2rem;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+        
+        .nav-btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            background: var(--sage);
+            color: white;
+            border-radius: 1.5rem;
+            cursor: pointer;
+            font-size: 0.875rem;
+        }
+        
+        .nav-btn:hover {
+            background: var(--sage-dark);
+        }
+    </style>
+</head>
+<body>
+    <!-- Task Intake Page -->
+    <div class="page task-intake active" id="task-intake">
+        <div class="task-intake">
+            <header class="header">
+                <h1>ClearDay</h1>
+                <p>Let's create a gentle plan for today</p>
+            </header>
+            <main>
+                <textarea class="textarea" placeholder="What's on your mind today? You don't need to be organized."></textarea>
+                <button class="btn-primary">✨ Turn this into a plan</button>
+                <p class="hint">You can change this anytime.</p>
+            </main>
+        </div>
+    </div>
+    
+    <!-- Schedule Page -->
+    <div class="page schedule" id="schedule">
+        <header class="schedule-header">
+            <button class="back-btn">←</button>
+            <div>
+                <h1>Your Gentle Plan</h1>
+                <p style="font-size: 0.875rem; color: var(--stone-500);">Finish project proposal and organize workspace</p>
+            </div>
+        </header>
+        <main class="schedule-content">
+            <div class="plan-summary">
+                <p>Total planned focus</p>
+                <h2>~1h 15m</h2>
+            </div>
+            <div style="background: rgba(255,255,255,0.4); border-radius: 1rem; padding: 1rem; border: 1px solid var(--stone-200);">
+                <div class="day-zone">
+                    <div class="zone-sidebar">
+                        <h3>Morning</h3>
+                        <p>~6am - 10am</p>
+                    </div>
+                    <div class="zone-content">
+                        <div class="block">
+                            <h4>Review project requirements</h4>
+                            <div class="block-meta">
+                                <span>~25 min</span>
+                                <span>Medium</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="day-zone">
+                    <div class="zone-sidebar">
+                        <h3>Midday</h3>
+                        <p>~10am - 1pm</p>
+                    </div>
+                    <div class="zone-content">
+                        <div class="block">
+                            <h4>Draft proposal outline</h4>
+                            <div class="block-meta">
+                                <span>~25 min</span>
+                                <span>Deep</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="day-zone">
+                    <div class="zone-sidebar">
+                        <h3>Afternoon</h3>
+                        <p>~1pm - 5pm</p>
+                    </div>
+                    <div class="zone-content">
+                        <div class="block">
+                            <h4>Organize workspace</h4>
+                            <div class="block-meta">
+                                <span>~15 min</span>
+                                <span>Light</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="adjust-btn">
+                <button class="btn-ghost">🔄 This feels like too much → Adjust</button>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Focus Timer Page -->
+    <div class="page focus-timer" id="focus">
+        <div class="focus-timer">
+            <h2>Review project requirements</h2>
+            <div class="timer-circle">
+                <svg viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="45" fill="none" stroke="#E8E5E0" stroke-width="4"/>
+                    <circle cx="50" cy="50" r="45" fill="none" stroke="#8B9B8B" stroke-width="4" 
+                            stroke-dasharray="283" stroke-dashoffset="70" stroke-linecap="round"/>
+                </svg>
+                <div class="timer-text">18:45</div>
+            </div>
+            <p class="encouragement">"You're just showing up — that's enough."</p>
+            <div class="timer-controls">
+                <button class="btn-outline">⏸ Pause</button>
+                <button class="btn-outline">✕ End early</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Reflection Page -->
+    <div class="page reflection" id="reflection">
+        <div class="reflection-form">
+            <h2>How did that feel?</h2>
+            <p>There's no wrong answer here</p>
+            <div class="feeling-options">
+                <button class="feeling-btn">
+                    <div class="feeling-icon">−</div>
+                    <div>
+                        <div class="feeling-label">Too much</div>
+                        <div class="feeling-desc">That was overwhelming</div>
+                    </div>
+                </button>
+                <button class="feeling-btn selected">
+                    <div class="feeling-icon">✓</div>
+                    <div>
+                        <div class="feeling-label">Just right</div>
+                        <div class="feeling-desc">That felt balanced</div>
+                    </div>
+                </button>
+                <button class="feeling-btn">
+                    <div class="feeling-icon">+</div>
+                    <div>
+                        <div class="feeling-label">Too little</div>
+                        <div class="feeling-desc">I could do more</div>
+                    </div>
+                </button>
+            </div>
+            <button class="btn-primary">Update future plans</button>
+        </div>
+    </div>
+    
+    <!-- Navigation -->
+    <div class="nav-buttons">
+        <button class="nav-btn" onclick="showPage('task-intake')">Home</button>
+        <button class="nav-btn" onclick="showPage('schedule')">Schedule</button>
+        <button class="nav-btn" onclick="showPage('focus')">Focus</button>
+        <button class="nav-btn" onclick="showPage('reflection')">Reflect</button>
+    </div>
+    
+    <script>
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(pageId).classList.add('active');
+        }
+        
+        // Add some interactivity
+        document.querySelectorAll('.feeling-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.feeling-btn').forEach(b => b.classList.remove('selected'));
+                this.classList.add('selected');
+            });
+        });
+    </script>
+</body>
+</html>
