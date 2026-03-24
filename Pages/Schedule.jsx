@@ -129,7 +129,7 @@ Return a JSON object with this exact structure:
   ]
 }`;
 
-      const response = await appClient.integrations.Core.InvokeLLM({
+      const response = await appClient.integrations.Core.InvokeScheduleCompletion({
         prompt,
         response_json_schema: {
           type: "object",

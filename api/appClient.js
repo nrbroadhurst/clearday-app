@@ -7,6 +7,18 @@ const STORAGE_KEYS = {
   reflections: 'base44_reflections',
 };
 
+function apiBaseUrl() {
+  const b = import.meta.env.VITE_API_BASE_URL || '';
+  return typeof b === 'string' ? b.replace(/\/$/, '') : '';
+}
+
+function resolveApiPath(path) {
+  const base = apiBaseUrl();
+  if (!base) return path.startsWith('/') ? path : `/${path}`;
+  const p = path.startsWith('/') ? path : `/${path}`;
+  return `${base}${p}`;
+}
+
 // Helper: Get all items for an entity type
 function getAll(entityType) {
   const key = STORAGE_KEYS[entityType];
@@ -138,51 +150,45 @@ export const appClient = {
   },
   integrations: {
     Core: {
-      InvokeLLM: async ({ prompt, response_json_schema }) => {
-        // #region agent log
-        fetch('http://127.0.0.1:7242/ingest/979bb99f-cac3-4c07-8b77-85ceab78004a',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'appClient.js:141',message:'InvokeLLM entry',data:{promptLength:prompt.length},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'A'})}).catch(()=>{});
-        // #endregion
-        console.log('[App] Invoking LLM via API...');
-        
+      /** Brain dump / task extraction — server uses Gemini or local NLP. */
+      InvokeLLM: async ({ text }) => {
+        console.log('[App] Invoking /api/invoke-llm...');
         try {
-          // #region agent log
-          fetch('http://127.0.0.1:7242/ingest/979bb99f-cac3-4c07-8b77-85ceab78004a',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'appClient.js:145',message:'Fetch request starting',data:{url:'/api/invoke-llm'},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'A'})}).catch(()=>{});
-          // #endregion
-          const response = await fetch('http://localhost:3001/api/invoke-llm', {
+          const response = await fetch(resolveApiPath('/api/invoke-llm'), {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
             },
-            body: JSON.stringify({ prompt, response_json_schema }),
+            body: JSON.stringify({ text }),
           });
-
-          // #region agent log
-          fetch('http://127.0.0.1:7242/ingest/979bb99f-cac3-4c07-8b77-85ceab78004a',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'appClient.js:153',message:'Fetch response received',data:{ok:response.ok,status:response.status,statusText:response.statusText},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'A'})}).catch(()=>{});
-          // #endregion
 
           if (!response.ok) {
             const error = await response.json().catch(() => ({ error: 'Unknown error', message: 'Failed to connect to API server' }));
             const errorMessage = error.message || error.error || `HTTP ${response.status}: ${response.statusText}`;
-            // #region agent log
-            fetch('http://127.0.0.1:7242/ingest/979bb99f-cac3-4c07-8b77-85ceab78004a',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'appClient.js:156',message:'API error response',data:{errorMessage,status:response.status},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'A'})}).catch(()=>{});
-            // #endregion
             console.error('[App] API error:', errorMessage);
             throw new Error(errorMessage);
           }
 
           const data = await response.json();
-          // #region agent log
-          fetch('http://127.0.0.1:7242/ingest/979bb99f-cac3-4c07-8b77-85ceab78004a',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'appClient.js:161',message:'LLM response parsed',data:{hasBlocks:!!data.blocks,blockCount:data.blocks?.length},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'C'})}).catch(()=>{});
-          // #endregion
-          console.log('[App] LLM response received');
+          console.log('[App] invoke-llm response received', data.source);
           return data;
         } catch (error) {
-          // #region agent log
-          fetch('http://127.0.0.1:7242/ingest/979bb99f-cac3-4c07-8b77-85ceab78004a',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'appClient.js:164',message:'InvokeLLM catch block',data:{error:error.message,stack:error.stack,name:error.name},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'A'})}).catch(()=>{});
-          // #endregion
           console.error('[App] LLM invocation failed:', error);
           throw error;
         }
+      },
+      /** Schedule block generation — OpenAI JSON on server only. */
+      InvokeScheduleCompletion: async ({ prompt, response_json_schema }) => {
+        const response = await fetch(resolveApiPath('/api/schedule-blocks'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt, response_json_schema }),
+        });
+        if (!response.ok) {
+          const error = await response.json().catch(() => ({}));
+          throw new Error(error.message || error.error || `HTTP ${response.status}`);
+        }
+        return response.json();
       },
     },
   },
