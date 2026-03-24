@@ -39,6 +39,7 @@
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.0.0",
     "cmdk": "^0.2.0",
+    "compromise": "^14.15.0",
     "cors": "^2.8.5",
     "date-fns": "^2.30.0",
     "dotenv": "^16.6.1",
@@ -55,6 +56,7 @@
     "react-resizable-panels": "^0.0.63",
     "react-router-dom": "^6.20.0",
     "recharts": "^2.10.3",
+    "sentence-splitter": "^5.0.0",
     "sonner": "^1.2.0",
     "tailwind-merge": "^2.1.0",
     "vaul": "^0.7.9"
